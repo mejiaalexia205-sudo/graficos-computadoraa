@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficos por Computadora - Relleno, Iluminación y Sombreado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6a5acd;
+            --secondary: #ff7eb3;
+            --accent: #7afcff;
+            --dark: #2d3047;
+            --light: #f9f9ff;
+            --gradient1: linear-gradient(135deg, #6a5acd, #ff7eb3);
+            --gradient2: linear-gradient(135deg, #7afcff, #6a5acd);
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--gradient1);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .authors {
+            margin-top: 20px;
+            font-style: italic;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        section:hover {
+            transform: translateY(-5px);
+        }
+        
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: var(--secondary);
+        }
+        
+        h3 {
+            color: var(--dark);
+            margin: 15px 0 10px;
+            padding-left: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .example-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 20px 0;
+            align-items: center;
+        }
+        
+        .explanation {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .demo {
+            flex: 1;
+            min-width: 300px;
+            height: 250px;
+            background-color: var(--light);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #e6e6ff;
+        }
+        
+        .demo-title {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-weight: bold;
+            color: var(--primary);
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .controls {
+            background-color: #f0f2ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .control-group {
+            margin-bottom: 10px;
+        }
+        
+        label {
+            display: inline-block;
+            width: 150px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input[type="range"] {
+            width: 200px;
+        }
+        
+        input[type="color"] {
+            width: 50px;
+            height: 30px;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        
+        select {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: white;
+        }
+        
+        .color-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 5px;
+            vertical-align: middle;
+            border: 1px solid #ccc;
+        }
+        
+        .footer-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .footer-item {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .source-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .source-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .source-list li:before {
+            content: "📚";
+            position: absolute;
+            left: 0;
+        }
+        
+        .conclusion-box {
+            background: var(--gradient2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        
+        canvas {
+            border-radius: 5px;
+        }
+        
+        .texture-pattern {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .interactive-note {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 10px 15px;
+            margin: 15px 0;
+            font-style: italic;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .example-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-palette"></i> Gráficos por Computadora</h1>
+        <p class="subtitle">Conceptos de relleno, iluminación y sombreado aplicados en visualizaciones digitales</p>
+        <div class="authors">
+            Elaborado por: Guerrero Serrano Gesarynn Ludmila | Hernández Román Anette | 
+            Molina Rivera Miriam Jacqueline | Vega Mejia Alexia Jenireth
+        </div>
+    </header>
+    
+    <section>
+        <h2><i class="fas fa-fill-drip"></i> Concepto de Relleno</h2>
+        <p>El relleno en gráficos por computadora se refiere al proceso de colorear el interior de una forma o polígono definido. Es una técnica fundamental en el renderizado de gráficos 2D y 3D que permite dar apariencia de solidez, textura o patrón a los objetos digitales. El relleno transforma contornos básicos en formas visualmente ricas y atractivas.</p>
+        
+        <div class="example-container">
+            <div class="explanation">
+                <p>El algoritmo de relleno más común es el <strong>algoritmo de relleno por inundación (flood fill)</strong>, que funciona de manera similar a la herramienta de balde en programas de edición gráfica. Comienza desde un punto semilla y se expande hacia los píxeles vecinos que comparten el mismo color hasta encontrar un límite.</p>
+                <p>En gráficos 3D, el relleno se aplica mediante rasterización, determinando qué píxeles de la pantalla corresponden a la superficie de un polígono y aplicando el color, textura o patrón correspondiente.</p>
+                
+                <div class="interactive-note">
+                    <i class="fas fa-mouse-pointer"></i> Interactúa con los controles en cada ejemplo para ver cómo cambian los diferentes tipos de relleno.
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Ejemplo de Relleno Básico</div>
+                <div class="canvas-container">
+                    <canvas id="fillDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-paint-roller"></i> Tipos de Relleno</h2>
+        
+        <h3>1. Relleno Sólido</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>El relleno sólido aplica un color uniforme a toda el área de la forma. Es el tipo más básico de relleno y se utiliza ampliamente en interfaces de usuario, diseño gráfico y visualización de datos simples.</p>
+                <p>En términos técnicos, cada píxel dentro del polígono recibe exactamente el mismo valor de color RGB, sin variaciones ni transiciones.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="solidColor">Color sólido:</label>
+                        <span class="color-box" id="solidColorPreview"></span>
+                        <input type="color" id="solidColor" value="#6a5acd">
+                    </div>
+                    <div class="control-group">
+                        <label for="shapeSelect">Forma:</label>
+                        <select id="shapeSelect">
+                            <option value="circle">Círculo</option>
+                            <option value="square">Cuadrado</option>
+                            <option value="triangle">Triángulo</option>
+                            <option value="star">Estrella</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Relleno Sólido</div>
+                <div class="canvas-container">
+                    <canvas id="solidFillDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>2. Relleno Degradado</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>Un degradado es una transición suave entre dos o más colores. Puede ser lineal (en una dirección específica) o radial (desde un punto central hacia afuera). Los degradados añaden profundidad y dinamismo a los diseños.</p>
+                <p>Matemáticamente, el color en cada punto se calcula interpolando los valores RGB de los colores extremos según la posición relativa.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="gradientColor1">Color 1:</label>
+                        <span class="color-box" id="gradientColor1Preview"></span>
+                        <input type="color" id="gradientColor1" value="#6a5acd">
+                    </div>
+                    <div class="control-group">
+                        <label for="gradientColor2">Color 2:</label>
+                        <span class="color-box" id="gradientColor2Preview"></span>
+                        <input type="color" id="gradientColor2" value="#ff7eb3">
+                    </div>
+                    <div class="control-group">
+                        <label for="gradientType">Tipo:</label>
+                        <select id="gradientType">
+                            <option value="linear">Lineal</option>
+                            <option value="radial">Radial</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Relleno Degradado</div>
+                <div class="canvas-container">
+                    <canvas id="gradientFillDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+                <h3>3. Relleno con Texturas</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>Las texturas son imágenes 2D que se aplican sobre la superficie de un objeto para simular materiales como madera, metal, tela, etc. El mapeo de texturas implica proyectar la imagen sobre la geometría del objeto.</p>
+                <p>En gráficos 3D, las coordenadas de textura (UV) definen cómo se ajusta la imagen a cada polígono, permitiendo distorsiones y repeticiones.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="textureSelect">Textura:</label>
+                        <select id="textureSelect">
+                            <option value="wood">Madera</option>
+                            <option value="fabric">Tela</option>
+                            <option value="metal">Metal</option>
+                            <option value="brick">Ladrillo</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="textureScale">Escala:</label>
+                        <input type="range" id="textureScale" min="1" max="10" value="3">
+                        <span id="scaleValue">3</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Relleno con Texturas</div>
+                <div class="canvas-container">
+                    <div id="textureDemo" class="texture-pattern"></div>
+                </div>
+            </div>
+        </div>
+        
+        <h3>4. Relleno con Patrón</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>Los patrones son diseños repetitivos que se aplican como relleno. A diferencia de las texturas, los patrones suelen ser más geométricos y estilizados. Pueden ser simples (líneas, puntos) o complejos (arabescos, mosaicos).</p>
+                <p>La repetición del patrón se controla mediante transformaciones afines que determinan cómo se replica la unidad básica a lo largo de las superficies.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="patternSelect">Patrón:</label>
+                        <select id="patternSelect">
+                            <option value="stripes">Rayas</option>
+                            <option value="dots">Puntos</option>
+                            <option value="checker">Tablero</option>
+                            <option value="zigzag">Zigzag</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="patternColor1">Color 1:</label>
+                        <span class="color-box" id="patternColor1Preview"></span>
+                        <input type="color" id="patternColor1" value="#6a5acd">
+                    </div>
+                    <div class="control-group">
+                        <label for="patternColor2">Color 2:</label>
+                        <span class="color-box" id="patternColor2Preview"></span>
+                        <input type="color" id="patternColor2" value="#7afcff">
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Relleno con Patrón</div>
+                <div class="canvas-container">
+                    <canvas id="patternFillDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-lightbulb"></i> Concepto de Iluminación</h2>
+        <p>La iluminación en gráficos por computadora simula cómo la luz interactúa con las superficies de los objetos, determinando su apariencia final. Un modelo de iluminación considera la intensidad, dirección, color y propiedades de los materiales para calcular el color de cada píxel.</p>
+        <p>El modelo de iluminación más utilizado es el <strong>modelo de Phong</strong>, que combina componentes ambientales, difusas y especulares para producir resultados realistas.</p>
+        
+        <div class="example-container">
+            <div class="explanation">
+                <p>La ecuación de iluminación básica es: <strong>I = I<sub>a</sub> + I<sub>d</sub> + I<sub>s</sub></strong></p>
+                <p>Donde:
+                <ul>
+                    <li><strong>I<sub>a</sub></strong> = Componente ambiental (iluminación base)</li>
+                    <li><strong>I<sub>d</sub></strong> = Componente difusa (depende del ángulo entre luz y superficie)</li>
+                    <li><strong>I<sub>s</sub></strong> = Componente especular (brillos o reflejos)</li>
+                </ul>
+                </p>
+                
+                <div class="interactive-note">
+                    <i class="fas fa-mouse-pointer"></i> Arrastra el control deslizante para ajustar la intensidad de cada tipo de luz en el ejemplo 3D.
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Modelo de Iluminación</div>
+                <div class="canvas-container">
+                    <canvas id="lightingDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>1. Luz Ambiente</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>La luz ambiente representa la iluminación general de un escenario, sin dirección específica. Es la luz que ha rebotado tantas veces que parece venir de todas partes. Proporciona una iluminación base uniforme que evita que las áreas no iluminadas directamente aparezcan completamente oscuras.</p>
+                <p>En la ecuación de iluminación: <strong>I<sub>a</sub> = k<sub>a</sub> × I<sub>l</sub></strong>, donde k<sub>a</sub> es el coeficiente ambiental del material e I<sub>l</sub> es la intensidad de la luz ambiente.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="ambientIntensity">Intensidad:</label>
+                        <input type="range" id="ambientIntensity" min="0" max="100" value="30">
+                        <span id="ambientValue">30%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Luz Ambiente</div>
+                <div class="canvas-container">
+                    <canvas id="ambientLightDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>2. Luz Direccional</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>La luz direccional simula una fuente de luz distante, como el sol, cuyos rayos son paralelos. Tiene dirección pero no posición (infinitamente lejana). La intensidad de la luz en una superficie depende del ángulo entre la normal de la superficie y la dirección de la luz (Ley del coseno de Lambert).</p>
+                <p>En la ecuación: <strong>I<sub>d</sub> = k<sub>d</sub> × I<sub>l</sub> × (N·L)</strong>, donde k<sub>d</sub> es el coeficiente difuso, I<sub>l</sub> es la intensidad de la luz, N es la normal de la superficie y L es la dirección de la luz.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="lightDirection">Dirección:</label>
+                        <input type="range" id="lightDirection" min="0" max="360" value="45">
+                        <span id="directionValue">45°</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="directionalIntensity">Intensidad:</label>
+                        <input type="range" id="directionalIntensity" min="0" max="100" value="70">
+                        <span id="directionalValue">70%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Luz Direccional</div>
+                <div class="canvas-container">
+                    <canvas id="directionalLightDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>3. Luz Puntual</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>La luz puntual emana desde un punto específico en el espacio en todas direcciones, como una bombilla. Su intensidad disminuye con la distancia (atenuación). La iluminación en cada punto depende de la distancia a la fuente y del ángulo entre la normal de la superficie y la dirección hacia la luz.</p>
+                <p>La atenuación se calcula como: <strong>f<sub>att</sub> = 1 / (c<sub>1</sub> + c<sub>2</sub>·d + c<sub>3</sub>·d²)</strong>, donde d es la distancia a la fuente y c son coeficientes de atenuación.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="lightPositionX">Posición X:</label>
+                        <input type="range" id="lightPositionX" min="0" max="280" value="140">
+                        <span id="positionXValue">140</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="lightPositionY">Posición Y:</label>
+                        <input type="range" id="lightPositionY" min="0" max="200" value="100">
+                        <span id="positionYValue">100</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Luz Puntual</div>
+                <div class="canvas-container">
+                    <canvas id="pointLightDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-shapes"></i> Concepto de Sombreado</h2>
+        <p>El sombreado es el proceso de aplicar variaciones de color a una superficie para simular efectos de iluminación y profundidad. Determina cómo se interpolan los colores o normales a lo largo de la superficie de un polígono, afectando significativamente el realismo de la escena.</p>
+        
+        <div class="example-container">
+            <div class="explanation">
+                <p>Los algoritmos de sombreado se aplican durante la rasterización, después de que la geometría 3D ha sido proyectada en 2D. El sombreado puede calcularse por vértice o por píxel, con diferentes compromisos entre rendimiento y calidad visual.</p>
+                
+                <div class="interactive-note">
+                    <i class="fas fa-mouse-pointer"></i> Usa los controles para cambiar entre diferentes modelos de sombreado y observar las diferencias en calidad y rendimiento.
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Comparación de Sombreado</div>
+                <div class="canvas-container">
+                    <canvas id="shadingComparison" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>1. Sombreado Plano (Flat Shading)</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>El sombreado plano asigna un color uniforme a cada polígono basado en la normal de la superficie y la dirección de la luz. Es el método más simple y rápido, pero produce superficies facetadas (efecto "escalonado") ya que no hay variación de color dentro de cada polígono.</p>
+                <p>Ideal para objetos con superficies planas o cuando el rendimiento es crítico. Se calcula una vez por polígono, usando la normal del centro del polígono o de uno de sus vértices.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="polygonCount">Número de caras:</label>
+                        <input type="range" id="polygonCount" min="4" max="20" value="8">
+                        <span id="polygonValue">8</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Sombreado Plano</div>
+                <div class="canvas-container">
+                    <canvas id="flatShadingDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+                <h3>2. Sombreado de Gouraud</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>Desarrollado por Henri Gouraud en 1971, este método calcula la iluminación en cada vértice del polígono y luego interpola linealmente los colores resultantes a lo largo de la superficie. Produce transiciones suaves entre polígonos, eliminando el aspecto facetado del sombreado plano.</p>
+                <p>Más costoso computacionalmente que el sombreado plano pero menos que el de Phong. Puede fallar en representar highlights especulares pequeños que no caigan sobre los vértices.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="gouraudSmoothness">Suavizado:</label>
+                        <input type="range" id="gouraudSmoothness" min="1" max="10" value="5">
+                        <span id="gouraudValue">5</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Sombreado de Gouraud</div>
+                <div class="canvas-container">
+                    <canvas id="gouraudShadingDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <h3>3. Sombreado de Phong</h3>
+        <div class="example-container">
+            <div class="explanation">
+                <p>Creado por Bui Tuong Phong en 1973, este método interpola las normales de los vértices a lo largo de la superficie y luego calcula la iluminación para cada píxel usando la normal interpolada. Produce los resultados más realistas, con highlights especulares precisos y transiciones suaves.</p>
+                <p>Es el método más costoso computacionalmente ya que realiza cálculos de iluminación por píxel en lugar de por vértice. Se utiliza en aplicaciones donde la calidad visual es prioritaria.</p>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="phongSpecular">Brillo especular:</label>
+                        <input type="range" id="phongSpecular" min="1" max="50" value="20">
+                        <span id="phongValue">20</span>
+                    </div>
+                </div>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Sombreado de Phong</div>
+                <div class="canvas-container">
+                    <canvas id="phongShadingDemo" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-rocket"></i> Aplicaciones Prácticas</h2>
+        <div class="example-container">
+            <div class="explanation">
+                <h3>Videojuegos</h3>
+                <p>Los algoritmos de relleno, iluminación y sombreado son fundamentales en los motores de videojuegos modernos. Técnicas como el mapeo de texturas PBR (Physically Based Rendering) y el sombreado de Phong por píxel permiten crear entornos virtuales altamente realistas.</p>
+                
+                <h3>Animación y CGI</h3>
+                <p>En películas animadas y efectos visuales, estos conceptos se utilizan para crear personajes y escenas creíbles. Software como Blender, Maya y Cinema 4D implementan modelos avanzados de iluminación global y sombreado para simulaciones fotorrealistas.</p>
+                
+                <h3>Visualización Científica</h3>
+                <p>En medicina, ingeniería y ciencia de datos, las técnicas de sombreado ayudan a visualizar estructuras 3D complejas como órganos humanos, modelos moleculares o simulaciones de fluidos, permitiendo una mejor comprensión de los datos.</p>
+                
+                <h3>Realidad Virtual y Aumentada</h3>
+                <p>La inmersión en RV/RA depende en gran medida de una iluminación y sombreado precisos para crear la ilusión de presencia en entornos virtuales o integrar objetos digitales en el mundo real de manera convincente.</p>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Aplicación Integrada</div>
+                <div class="canvas-container">
+                    <canvas id="integratedDemo" width="280" height="200"></canvas>
+                </div>
+                <div class="controls" style="margin-top: 10px;">
+                    <div class="control-group">
+                        <label for="appSelect">Aplicación:</label>
+                        <select id="appSelect">
+                            <option value="game">Videojuego</option>
+                            <option value="medical">Visualización Médica</option>
+                            <option value="architecture">Arquitectura</option>
+                            <option value="product">Producto 3D</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-images"></i> Ejemplos Gráficos Propios</h2>
+        <p>A continuación se presentan ejemplos gráficos creados específicamente para este proyecto que ilustran los conceptos tratados:</p>
+        
+        <div class="example-container">
+            <div class="demo">
+                <div class="demo-title">Composición 1: Rellenos</div>
+                <div class="canvas-container">
+                    <canvas id="example1" width="280" height="200"></canvas>
+                </div>
+            </div>
+            <div class="explanation">
+                <p>Esta composición muestra los cuatro tipos de relleno aplicados a diferentes formas geométricas básicas:</p>
+                <ul>
+                    <li><strong>Círculo:</strong> Relleno sólido con color variable</li>
+                    <li><strong>Cuadrado:</strong> Relleno degradado lineal</li>
+                    <li><strong>Triángulo:</strong> Patrón de rayas</li>
+                    <li><strong>Hexágono:</strong> Textura simulada</li>
+                </ul>
+                <p>Todas las formas fueron generadas algorítmicamente usando JavaScript y la API Canvas.</p>
+            </div>
+        </div>
+        
+        <div class="example-container">
+            <div class="explanation">
+                <p>Esta escena 3D simplificada demuestra los tres tipos de sombreado aplicados a una esfera:</p>
+                <ul>
+                    <li><strong>Izquierda:</strong> Sombreado plano (facetado)</li>
+                    <li><strong>Centro:</strong> Sombreado de Gouraud (suave)</li>
+                    <li><strong>Derecha:</strong> Sombreado de Phong (realista)</li>
+                </ul>
+                <p>Se simula una fuente de luz direccional desde la esquina superior izquierda, con componente ambiental y especular ajustables.</p>
+            </div>
+            <div class="demo">
+                <div class="demo-title">Composición 2: Sombreados 3D</div>
+                <div class="canvas-container">
+                    <canvas id="example2" width="280" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-check-circle"></i> Conclusiones</h2>
+        <div class="conclusion-box">
+            <p>Los conceptos de relleno, iluminación y sombreado constituyen la base técnica de los gráficos por computadora modernos. A través de este proyecto hemos demostrado:</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>El <strong>relleno</strong> transforma contornos básicos en formas visualmente ricas mediante colores sólidos, degradados, texturas y patrones.</li>
+                <li>La <strong>iluminación</strong> simula la interacción física de la luz con las superficies, creando la percepción de profundidad y materialidad.</li>
+                <li>El <strong>sombreado</strong> determina la calidad visual final, con opciones que van desde el rápido sombreado plano hasta el realista sombreado de Phong.</li>
+            </ul>
+            <p style="margin-top: 15px;">La elección entre estas técnicas siempre implica un equilibrio entre rendimiento computacional y calidad visual, dependiendo de los requisitos de la aplicación específica.</p>
+            <p style="margin-top: 15px; font-weight: bold;">Estos fundamentos continúan evolucionando con técnicas como el ray tracing en tiempo real y el machine learning aplicado a gráficos, abriendo nuevas posibilidades para la visualización digital.</p>
+        </div>
+    </section>
+    
+    <section>
+        <h2><i class="fas fa-book"></i> Fuentes de Consulta</h2>
+        <div class="footer-section">
+            <div class="footer-item">
+                <h3>Libros Académicos</h3>
+                <ul class="source-list">
+                    <li>Foley, J. D., van Dam, A., Feiner, S. K., & Hughes, J. F. (1996). Computer Graphics: Principles and Practice.</li>
+                    <li>Shirley, P. (2005). Fundamentals of Computer Graphics.</li>
+                    <li>Hughes, J. F., et al. (2014). Computer Graphics: Principles and Practice (3rd ed.).</li>
+                </ul>
+            </div>
+            <div class="footer-item">
+                <h3>Recursos Online</h3>
+                <ul class="source-list">
+                    <li>MDN Web Docs - Canvas API</li>
+                    <li>WebGL Fundamentals</li>
+                    <li>LearnOpenGL.com</li>
+                    <li>ShaderToy - Community shader examples</li>
+                </ul>
+            </div>
+            <div class="footer-item">
+                <h3>Software Referencia</h3>
+                <ul class="source-list">
+                    <li>Blender - Open source 3D creation suite</li>
+                    <li>Unity Engine - Real-time development platform</li>
+                    <li>Unreal Engine - Advanced 3D creation tool</li>
+                    <li>Three.js - JavaScript 3D library</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- JAVASCRIPT COMPLETO PARA INTERACTIVIDAD -->
+    <!-- ============================================ -->
+    <script>
+        // Variables globales
+        let currentColor = '#6a5acd';
+        let currentShape = 'circle';
+        let currentGradientColor1 = '#6a5acd';
+        let currentGradientColor2 = '#ff7eb3';
+        let currentGradientType = 'linear';
+        let currentTexture = 'wood';
+        let currentTextureScale = 3;
+        let currentPattern = 'stripes';
+        let currentPatternColor1 = '#6a5acd';
+        let currentPatternColor2 = '#7afcff';
+        let ambientIntensity = 30;
+        let lightDirection = 45;
+        let directionalIntensity = 70;
+        let lightPosX = 140;
+        let lightPosY = 100;
+        let polygonCount = 8;
+        let gouraudSmoothness = 5;
+        let phongSpecular = 20;
+        let currentApp = 'game';
+
+        // Inicialización cuando carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dibujar todos los ejemplos iniciales
+            drawAllExamples();
+            setupEventListeners();
+            updateTextures();
+            updateAllValues();
+            
+            // Actualizar vistas previas de color
+            updateColorPreviews();
+            
+            // Iniciar animación para algunos ejemplos
+            requestAnimationFrame(animateLighting);
+        });
+
+        // Función para dibujar todos los ejemplos
+        function drawAllExamples() {
+            drawFillDemo();
+            drawSolidFill();
+            drawGradientFill();
+            drawPatternFill();
+            drawLightingExamples();
+            drawShadingExamples();
+            drawIntegratedDemo();
+            drawExample1();
+            drawExample2();
+        }
+
+        // ========== CONFIGURACIÓN DE EVENTOS ==========
+        function setupEventListeners() {
+            // Relleno sólido
+            const solidColorInput = document.getElementById('solidColor');
+            const shapeSelect = document.getElementById('shapeSelect');
+            
+            if (solidColorInput) {
+                solidColorInput.addEventListener('input', function() {
+                    currentColor = this.value;
+                    document.getElementById('solidColorPreview').style.backgroundColor = currentColor;
+                    drawSolidFill();
+                });
+            }
+            
+            if (shapeSelect) {
+                shapeSelect.addEventListener('change', function() {
+                    currentShape = this.value;
+                    drawSolidFill();
+                });
+            }
+            
+            // Relleno degradado
+            const gradientColor1 = document.getElementById('gradientColor1');
+            const gradientColor2 = document.getElementById('gradientColor2');
+            const gradientType = document.getElementById('gradientType');
+            
+            if (gradientColor1) {
+                gradientColor1.addEventListener('input', function() {
+                    currentGradientColor1 = this.value;
+                    document.getElementById('gradientColor1Preview').style.backgroundColor = currentGradientColor1;
+                    drawGradientFill();
+                });
+            }
+            
+            if (gradientColor2) {
+                gradientColor2.addEventListener('input', function() {
+                    currentGradientColor2 = this.value;
+                    document.getElementById('gradientColor2Preview').style.backgroundColor = currentGradientColor2;
+                    drawGradientFill();
+                });
+            }
+            
+            if (gradientType) {
+                gradientType.addEventListener('change', function() {
+                    currentGradientType = this.value;
+                    drawGradientFill();
+                });
+            }
+            
+            // Texturas
+            const textureSelect = document.getElementById('textureSelect');
+            const textureScale = document.getElementById('textureScale');
+            
+            if (textureSelect) {
+                textureSelect.addEventListener('change', function() {
+                    currentTexture = this.value;
+                    updateTextures();
+                });
+            }
+            
+            if (textureScale) {
+                textureScale.addEventListener('input', function() {
+                    currentTextureScale = parseInt(this.value);
+                    document.getElementById('scaleValue').textContent = currentTextureScale;
+                    updateTextures();
+                });
+            }
+            
+            // Patrones
+            const patternSelect = document.getElementById('patternSelect');
+            const patternColor1 = document.getElementById('patternColor1');
+            const patternColor2 = document.getElementById('patternColor2');
+            
+            if (patternSelect) {
+                patternSelect.addEventListener('change', function() {
+                    currentPattern = this.value;
+                    drawPatternFill();
+                });
+            }
+            
+            if (patternColor1) {
+                patternColor1.addEventListener('input', function() {
+                    currentPatternColor1 = this.value;
+                    document.getElementById('patternColor1Preview').style.backgroundColor = currentPatternColor1;
+                    drawPatternFill();
+                });
+            }
+            
+            if (patternColor2) {
+                patternColor2.addEventListener('input', function() {
+                    currentPatternColor2 = this.value;
+                    document.getElementById('patternColor2Preview').style.backgroundColor = currentPatternColor2;
+                    drawPatternFill();
+                });
+            }
+            
+            // Iluminación
+            const ambientIntensitySlider = document.getElementById('ambientIntensity');
+            const lightDirectionSlider = document.getElementById('lightDirection');
+            const directionalIntensitySlider = document.getElementById('directionalIntensity');
+            const lightPositionX = document.getElementById('lightPositionX');
+            const lightPositionY = document.getElementById('lightPositionY');
+            
+            if (ambientIntensitySlider) {
+                ambientIntensitySlider.addEventListener('input', function() {
+                    ambientIntensity = parseInt(this.value);
+                    document.getElementById('ambientValue').textContent = ambientIntensity + '%';
+                    drawLightingExamples();
+                });
+            }
+            
+            if (lightDirectionSlider) {
+                lightDirectionSlider.addEventListener('input', function() {
+                    lightDirection = parseInt(this.value);
+                    document.getElementById('directionValue').textContent = lightDirection + '°';
+                    drawLightingExamples();
+                });
+            }
+            
+            if (directionalIntensitySlider) {
+                directionalIntensitySlider.addEventListener('input', function() {
+                    directionalIntensity = parseInt(this.value);
+                    document.getElementById('directionalValue').textContent = directionalIntensity + '%';
+                    drawLightingExamples();
+                });
+            }
+            
+            if (lightPositionX) {
+                lightPositionX.addEventListener('input', function() {
+                    lightPosX = parseInt(this.value);
+                    document.getElementById('positionXValue').textContent = lightPosX;
+                    drawLightingExamples();
+                });
+            }
+            
+            if (lightPositionY) {
+                lightPositionY.addEventListener('input', function() {
+                    lightPosY = parseInt(this.value);
+                    document.getElementById('positionYValue').textContent = lightPosY;
+                    drawLightingExamples();
+                });
+            }
+            
+            // Sombreado
+            const polygonCountSlider = document.getElementById('polygonCount');
+            const gouraudSmoothnessSlider = document.getElementById('gouraudSmoothness');
+            const phongSpecularSlider = document.getElementById('phongSpecular');
+            const appSelect = document.getElementById('appSelect');
+            
+            if (polygonCountSlider) {
+                polygonCountSlider.addEventListener('input', function() {
+                    polygonCount = parseInt(this.value);
+                    document.getElementById('polygonValue').textContent = polygonCount;
+                    drawShadingExamples();
+                });
+            }
+            
+            if (gouraudSmoothnessSlider) {
+                gouraudSmoothnessSlider.addEventListener('input', function() {
+                    gouraudSmoothness = parseInt(this.value);
+                    document.getElementById('gouraudValue').textContent = gouraudSmoothness;
+                    drawShadingExamples();
+                });
+            }
+            
+            if (phongSpecularSlider) {
+                phongSpecularSlider.addEventListener('input', function() {
+                    phongSpecular = parseInt(this.value);
+                    document.getElementById('phongValue').textContent = phongSpecular;
+                    drawShadingExamples();
+                });
+            }
+            
+            if (appSelect) {
+                appSelect.addEventListener('change', function() {
+                    currentApp = this.value;
+                    drawIntegratedDemo();
+                });
+            }
+        }
+
+        // ========== FUNCIONES DE DIBUJO ==========
+        function drawFillDemo() {
+            const canvas = document.getElementById('fillDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar formas con diferentes rellenos
+            // Círculo con relleno sólido
+            ctx.fillStyle = '#6a5acd';
+            ctx.beginPath();
+            ctx.arc(width/2 - 70, height/2, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Cuadrado con degradado
+            const gradient = ctx.createLinearGradient(width/2 - 20, height/2 - 40, width/2 + 20, height/2 + 40);
+            gradient.addColorStop(0, '#ff7eb3');
+            gradient.addColorStop(1, '#7afcff');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(width/2 - 20, height/2 - 40, 80, 80);
+            
+            // Triángulo con patrón
+            ctx.fillStyle = createStripesPattern(ctx, '#6a5acd', '#ff7eb3', 10);
+            ctx.beginPath();
+            ctx.moveTo(width/2 + 70, height/2 - 40);
+            ctx.lineTo(width/2 + 30, height/2 + 40);
+            ctx.lineTo(width/2 + 110, height/2 + 40);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Texto explicativo
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Relleno básico', 10, 20);
+            ctx.fillText('Círculo sólido', width/2 - 100, height/2 - 50);
+            ctx.fillText('Cuadrado degradado', width/2 - 30, height/2 - 60);
+            ctx.fillText('Triángulo con patrón', width/2 + 30, height/2 - 60);
+        }
+
+        function drawSolidFill() {
+            const canvas = document.getElementById('solidFillDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar forma según selección
+            ctx.fillStyle = currentColor;
+            ctx.beginPath();
+            
+            switch(currentShape) {
+                case 'circle':
+                    ctx.arc(width/2, height/2, 80, 0, Math.PI * 2);
+                    break;
+                case 'square':
+                    ctx.rect(width/2 - 70, height/2 - 70, 140, 140);
+                    break;
+                case 'triangle':
+                    ctx.moveTo(width/2, height/2 - 80);
+                    ctx.lineTo(width/2 - 70, height/2 + 60);
+                    ctx.lineTo(width/2 + 70, height/2 + 60);
+                    ctx.closePath();
+                    break;
+                case 'star':
+                    drawStar(ctx, width/2, height/2, 5, 80, 40);
+                    break;
+            }
+            
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Mostrar código de color
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Color: ' + currentColor, 10, 20);
+        }
+
+        function drawGradientFill() {
+            const canvas = document.getElementById('gradientFillDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Crear gradiente según tipo
+            let gradient;
+            if (currentGradientType === 'linear') {
+                gradient = ctx.createLinearGradient(0, 0, width, height);
+            } else {
+                gradient = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, 100);
+            }
+            
+            gradient.addColorStop(0, currentGradientColor1);
+            gradient.addColorStop(1, currentGradientColor2);
+            
+            // Dibujar círculo con gradiente
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(width/2, height/2, 90, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Gradiente ' + (currentGradientType === 'linear' ? 'lineal' : 'radial'), 10, 20);
+            ctx.fillText('Color 1: ' + currentGradientColor1, 10, 40);
+            ctx.fillText('Color 2: ' + currentGradientColor2, 10, 60);
+        }
+
+        function updateTextures() {
+            const textureDemo = document.getElementById('textureDemo');
+            if (!textureDemo) return;
+            
+            // Crear texturas proceduralmente
+            const canvas = document.createElement('canvas');
+            canvas.width = 200 * currentTextureScale;
+            canvas.height = 200 * currentTextureScale;
+            const ctx = canvas.getContext('2d');
+            
+            switch(currentTexture) {
+                case 'wood':
+                    createWoodTexture(ctx, canvas.width, canvas.height);
+                    break;
+                case 'fabric':
+                    createFabricTexture(ctx, canvas.width, canvas.height);
+                    break;
+                case 'metal':
+                    createMetalTexture(ctx, canvas.width, canvas.height);
+                    break;
+                case 'brick':
+                    createBrickTexture(ctx, canvas.width, canvas.height);
+                    break;
+            }
+            
+            textureDemo.style.backgroundImage = `url(${canvas.toDataURL()})`;
+            textureDemo.style.backgroundSize = 'cover';
+        }
+
+        function drawPatternFill() {
+            const canvas = document.getElementById('patternFillDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Crear patrón según selección
+            let pattern;
+            switch(currentPattern) {
+                case 'stripes':
+                    pattern = createStripesPattern(ctx, currentPatternColor1, currentPatternColor2, 20);
+                    break;
+                case 'dots':
+                    pattern = createDotsPattern(ctx, currentPatternColor1, currentPatternColor2, 15);
+                    break;
+                case 'checker':
+                    pattern = createCheckerPattern(ctx, currentPatternColor1, currentPatternColor2, 25);
+                    break;
+                case 'zigzag':
+                    pattern = createZigZagPattern(ctx, currentPatternColor1, currentPatternColor2, 20);
+                    break;
+            }
+            
+            // Dibujar rectángulo con patrón
+            ctx.fillStyle = pattern;
+            ctx.fillRect(10, 10, width - 20, height - 20);
+            
+            // Borde
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(10, 10, width - 20, height - 20);
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Patrón: ' + currentPattern, 10, 25);
+        }
+
+        function drawLightingExamples() {
+            drawAmbientLight();
+            drawDirectionalLight();
+            drawPointLight();
+            drawLightingDemo();
+        }
+
+        function drawAmbientLight() {
+            const canvas = document.getElementById('ambientLightDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Calcular color con intensidad ambiental
+            const baseColor = hexToRgb('#6a5acd');
+            const intensity = ambientIntensity / 100;
+            const r = Math.floor(baseColor.r * intensity);
+            const g = Math.floor(baseColor.g * intensity);
+            const b = Math.floor(baseColor.b * intensity);
+            
+            // Dibujar esfera con iluminación ambiental
+            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+            ctx.beginPath();
+            ctx.arc(width/2, height/2, 80, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText(`Luz ambiente: ${ambientIntensity}%`, 10, 20);
+            ctx.fillText('Iluminación uniforme', 10, 40);
+        }
+
+        function drawDirectionalLight() {
+            const canvas = document.getElementById('directionalLightDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Convertir dirección a radianes
+            const angle = (lightDirection * Math.PI) / 180;
+            
+            // Dibujar esfera con iluminación direccional
+            const centerX = width/2;
+            const centerY = height/2;
+            const radius = 80;
+            
+            // Crear gradiente según dirección de la luz
+            const gradient = ctx.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, radius
+            );
+            
+            // Calcular posición del highlight basado en la dirección
+            const highlightX = centerX + Math.cos(angle) * radius * 0.5;
+            const highlightY = centerY + Math.sin(angle) * radius * 0.5;
+            
+            const baseColor = hexToRgb('#6a5acd');
+            const intensity = directionalIntensity / 100;
+            
+            // Color más brillante en el punto de iluminación
+            const highlightR = Math.min(255, Math.floor(baseColor.r * intensity + 100));
+            const highlightG = Math.min(255, Math.floor(baseColor.g * intensity + 50));
+            const highlightB = Math.min(255, Math.floor(baseColor.b * intensity + 50));
+            
+            // Color base
+            const baseR = Math.floor(baseColor.r * intensity);
+            const baseG = Math.floor(baseColor.g * intensity);
+            const baseB = Math.floor(baseColor.b * intensity);
+            
+            // Color sombreado
+            const shadowR = Math.floor(baseColor.r * intensity * 0.5);
+            const shadowG = Math.floor(baseColor.g * intensity * 0.5);
+            const shadowB = Math.floor(baseColor.b * intensity * 0.5);
+            
+            gradient.addColorStop(0, `rgb(${highlightR}, ${highlightG}, ${highlightB})`);
+            gradient.addColorStop(0.7, `rgb(${baseR}, ${baseG}, ${baseB})`);
+            gradient.addColorStop(1, `rgb(${shadowR}, ${shadowG}, ${shadowB})`);
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Dibujar dirección de la luz
+            ctx.strokeStyle = '#ff9900';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(
+                centerX + Math.cos(angle) * 100,
+                centerY + Math.sin(angle) * 100
+            );
+            ctx.stroke();
+            
+            // Dibujar icono de sol
+            ctx.fillStyle = '#ff9900';
+            ctx.beginPath();
+            ctx.arc(
+                centerX + Math.cos(angle) * 110,
+                centerY + Math.sin(angle) * 110,
+                8, 0, Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText(`Dirección: ${lightDirection}°`, 10, 20);
+            ctx.fillText(`Intensidad: ${directionalIntensity}%`, 10, 40);
+        }
+
+        function drawPointLight() {
+            const canvas = document.getElementById('pointLightDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar múltiples objetos con iluminación puntual
+            const baseColor = hexToRgb('#6a5acd');
+            
+            // Dibujar 3 esferas en diferentes posiciones
+            const spheres = [
+                {x: width/2 - 70, y: height/2 - 30, r: 40},
+                {x: width/2 + 70, y: height/2, r: 35},
+                {x: width/2, y: height/2 + 60, r: 45}
+            ];
+            
+            spheres.forEach(sphere => {
+                // Calcular distancia a la fuente de luz
+                const dx = sphere.x - lightPosX;
+                const dy = sphere.y - lightPosY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Calcular atenuación (simplificada)
+                const attenuation = 1 / (1 + distance * 0.01);
+                
+                // Calcular intensidad basada en distancia y ángulo
+                const intensity = Math.max(0.1, attenuation);
+                
+                // Calcular color
+                const r = Math.floor(baseColor.r * intensity);
+                const g = Math.floor(baseColor.g * intensity);
+                const b = Math.floor(baseColor.b * intensity);
+                
+                // Dibujar esfera
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.beginPath();
+                ctx.arc(sphere.x, sphere.y, sphere.r, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Borde
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            });
+            
+            // Dibujar fuente de luz
+            ctx.fillStyle = '#ffff00';
+            ctx.beginPath();
+            ctx.arc(lightPosX, lightPosY, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Efecto de halo de luz
+            const gradient = ctx.createRadialGradient(
+                lightPosX, lightPosY, 5,
+                lightPosX, lightPosY, 50
+            );
+            gradient.addColorStop(0, 'rgba(255, 255, 200, 0.8)');
+            gradient.addColorStop(1, 'rgba(255, 255, 200, 0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(lightPosX, lightPosY, 50, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText(`Posición luz: (${lightPosX}, ${lightPosY})`, 10, 20);
+            ctx.fillText('Atenuación con distancia', 10, 40);
+        }
+
+        function drawLightingDemo() {
+            const canvas = document.getElementById('lightingDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar modelo 3D simplificado (cubo)
+            drawSimplifiedCube(ctx, width/2, height/2, 60);
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Modelo de Iluminación Phong', 10, 20);
+            ctx.fillText('Ambiente + Difusa + Especular', 10, 40);
+        }
+
+        function drawShadingExamples() {
+            drawFlatShading();
+            drawGouraudShading();
+            drawPhongShading();
+            drawShadingComparison();
+        }
+
+        function drawFlatShading() {
+            const canvas = document.getElementById('flatShadingDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar esfera con sombreado plano
+            const centerX = width/2;
+            const centerY = height/2;
+            const radius = 80;
+            const sides = polygonCount;
+            
+            // Calcular colores para cada cara
+            const baseColor = hexToRgb('#6a5acd');
+            const angleStep = (2 * Math.PI) / sides;
+            
+            for (let i = 0; i < sides; i++) {
+                const angle1 = i * angleStep;
+                const angle2 = (i + 1) * angleStep;
+                
+                // Calcular intensidad basada en ángulo (luz desde arriba-izquierda)
+                const midAngle = (angle1 + angle2) / 2;
+                const lightAngle = Math.PI / 4; // 45 grados
+                const intensity = 0.3 + 0.7 * Math.max(0, Math.cos(midAngle - lightAngle));
+                
+                // Calcular color
+                const r = Math.floor(baseColor.r * intensity);
+                const g = Math.floor(baseColor.g * intensity);
+                const b = Math.floor(baseColor.b * intensity);
+                
+                // Dibujar segmento
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(
+                    centerX + Math.cos(angle1) * radius,
+                    centerY + Math.sin(angle1) * radius
+                );
+                ctx.lineTo(
+                    centerX + Math.cos(angle2) * radius,
+                    centerY + Math.sin(angle2) * radius
+                );
+                ctx.closePath();
+                ctx.fill();
+                
+                // Borde
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText(`Sombreado Plano (${polygonCount} caras)`, 10, 20);
+            ctx.fillText('Color uniforme por polígono', 10, 40);
+        }
+
+        function drawGouraudShading() {
+            const canvas = document.getElementById('gouraudShadingDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar esfera con sombreado Gouraud
+            const centerX = width/2;
+            const centerY = height/2;
+            const radius = 80;
+            const segments = 20 * gouraudSmoothness;
+            
+            const baseColor = hexToRgb('#6a5acd');
+            const lightAngle = Math.PI / 4;
+            
+            // Crear array de vértices con intensidades
+            const vertices = [];
+            for (let i = 0; i <= segments; i++) {
+                const angle = (i * 2 * Math.PI) / segments;
+                const intensity = 0.3 + 0.7 * Math.max(0, Math.cos(angle - lightAngle));
+                
+                vertices.push({
+                    x: centerX + Math.cos(angle) * radius,
+                    y: centerY + Math.sin(angle) * radius,
+                    intensity: intensity
+                });
+            }
+            
+            // Dibujar círculo con gradiente de vértices
+            for (let i = 0; i < segments; i++) {
+                const v1 = vertices[i];
+                const v2 = vertices[i + 1];
+                
+                // Crear gradiente lineal entre vértices
+                const gradient = ctx.createLinearGradient(
+                    v1.x, v1.y,
+                    v2.x, v2.y
+                );
+                
+                // Calcular colores para cada vértice
+                const color1 = `rgb(
+                    ${Math.floor(baseColor.r * v1.intensity)},
+                    ${Math.floor(baseColor.g * v1.intensity)},
+                    ${Math.floor(baseColor.b * v1.intensity)}
+                )`;
+                
+                const color2 = `rgb(
+                    ${Math.floor(baseColor.r * v2.intensity)},
+                    ${Math.floor(baseColor.g * v2.intensity)},
+                    ${Math.floor(baseColor.b * v2.intensity)}
+                )`;
+                
+                gradient.addColorStop(0, color1);
+                gradient.addColorStop(1, color2);
+                
+                // Dibujar segmento
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(v1.x, v1.y);
+                ctx.lineTo(v2.x, v2.y);
+                ctx.closePath();
+                ctx.fill();
+            }
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Sombreado Gouraud', 10, 20);
+            ctx.fillText('Interpolación por vértice', 10, 40);
+        }
+
+        function drawPhongShading() {
+            const canvas = document.getElementById('phongShadingDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar esfera con sombreado Phong (simplificado)
+            const centerX = width/2;
+            const centerY = height/2;
+            const radius = 80;
+            
+            const baseColor = hexToRgb('#6a5acd');
+            const lightAngle = Math.PI / 4;
+            const specularIntensity = phongSpecular / 50;
+            
+            // Crear gradiente radial para simular Phong
+            const gradient = ctx.createRadialGradient(
+                centerX - 20, centerY - 20, 0,
+                centerX, centerY, radius
+            );
+            
+            // Componente ambiental
+            const ambientR = Math.floor(baseColor.r * 0.3);
+            const ambientG = Math.floor(baseColor.g * 0.3);
+            const ambientB = Math.floor(baseColor.b * 0.3);
+            
+            // Componente difusa (lado iluminado)
+            const diffuseR = Math.floor(baseColor.r * 0.9);
+            const diffuseG = Math.floor(baseColor.g * 0.9);
+            const diffuseB = Math.floor(baseColor.b * 0.9);
+            
+            // Componente especular (highlight)
+            const specularR = Math.min(255, Math.floor(baseColor.r + 100 * specularIntensity));
+            const specularG = Math.min(255, Math.floor(baseColor.g + 80 * specularIntensity));
+            const specularB = Math.min(255, Math.floor(baseColor.b + 60 * specularIntensity));
+            
+            // Lado sombreado
+            const shadowR = Math.floor(baseColor.r * 0.5);
+            const shadowG = Math.floor(baseColor.g * 0.5);
+            const shadowB = Math.floor(baseColor.b * 0.5);
+            
+            gradient.addColorStop(0, `rgb(${specularR}, ${specularG}, ${specularB})`);
+            gradient.addColorStop(0.2, `rgb(${diffuseR}, ${diffuseG}, ${diffuseB})`);
+            gradient.addColorStop(0.7, `rgb(${ambientR}, ${ambientG}, ${ambientB})`);
+            gradient.addColorStop(1, `rgb(${shadowR}, ${shadowG}, ${shadowB})`);
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Sombreado Phong', 10, 20);
+            ctx.fillText('Cálculo por píxel', 10, 40);
+            ctx.fillText(`Brillo especular: ${phongSpecular}`, 10, 60);
+        }
+
+        function drawShadingComparison() {
+            const canvas = document.getElementById('shadingComparison');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dividir canvas en 3 partes
+            const partWidth = width / 3;
+            
+            // Dibujar los 3 tipos de sombreado
+            drawMiniFlatShading(ctx, partWidth/2, height/2, 35);
+            drawMiniGouraudShading(ctx, width/2, height/2, 35);
+            drawMiniPhongShading(ctx, width - partWidth/2, height/2, 35);
+            
+            // Etiquetas
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Plano', partWidth/2, height - 20);
+            ctx.fillText('Gouraud', width/2, height - 20);
+            ctx.fillText('Phong', width - partWidth/2, height - 20);
+            
+            ctx.textAlign = 'left';
+        }
+
+        function drawIntegratedDemo() {
+            const canvas = document.getElementById('integratedDemo');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar según aplicación seleccionada
+            switch(currentApp) {
+                case 'game':
+                    drawGameScene(ctx, width, height);
+                    break;
+                case 'medical':
+                    drawMedicalScene(ctx, width, height);
+                    break;
+                case 'architecture':
+                    drawArchitectureScene(ctx, width, height);
+                    break;
+                case 'product':
+                    drawProductScene(ctx, width, height);
+                    break;
+            }
+            
+            // Mostrar información
+            ctx.fillStyle = '#333';
+            ctx.font = '12px Arial';
+            ctx.fillText('Aplicación: ' + getAppName(currentApp), 10, 20);
+        }
+
+        function drawExample1() {
+            const canvas = document.getElementById('example1');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Fondo
+            ctx.fillStyle = '#f0f2ff';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Círculo con relleno sólido
+            ctx.fillStyle = '#6a5acd';
+            ctx.beginPath();
+            ctx.arc(70, 80, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Cuadrado con degradado
+            const gradient = ctx.createLinearGradient(150, 40, 230, 120);
+            gradient.addColorStop(0, '#ff7eb3');
+            gradient.addColorStop(1, '#7afcff');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(150, 40, 80, 80);
+            
+            // Triángulo con patrón de rayas
+            const pattern = createStripesPattern(ctx, '#6a5acd', '#ff7eb3', 8);
+            ctx.fillStyle = pattern;
+            ctx.beginPath();
+            ctx.moveTo(70, 160);
+            ctx.lineTo(30, 220);
+            ctx.lineTo(110, 220);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Hexágono con textura
+            ctx.fillStyle = createWoodTextureMini(ctx);
+            drawHexagon(ctx, 200, 180, 40);
+            ctx.fill();
+            
+            // Borde de todas las formas
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            
+            ctx.beginPath();
+            ctx.arc(70, 80, 40, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            ctx.strokeRect(150, 40, 80, 80);
+            
+            ctx.beginPath();
+            ctx.moveTo(70, 160);
+            ctx.lineTo(30, 220);
+            ctx.lineTo(110, 220);
+            ctx.closePath();
+            ctx.stroke();
+            
+            drawHexagon(ctx, 200, 180, 40);
+            ctx.stroke();
+            
+            // Títulos
+            ctx.fillStyle = '#333';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Sólido', 70, 40);
+            ctx.fillText('Degradado', 190, 30);
+            ctx.fillText('Patrón', 70, 150);
+            ctx.fillText('Textura', 200, 150);
+        }
+
+        function drawExample2() {
+            const canvas = document.getElementById('example2');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Fondo
+            ctx.fillStyle = '#f0f2ff';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Dibujar 3 esferas con diferentes sombreados
+            drawMiniFlatShading(ctx, 70, 100, 45);
+            drawMiniGouraudShading(ctx, 140, 100, 45);
+            drawMiniPhongShading(ctx, 210, 100, 45);
+            
+            // Etiquetas
+            ctx.fillStyle = '#333';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Flat Shading', 70, 170);
+            ctx.fillText('Gouraud', 140, 170);
+            ctx.fillText('Phong', 210, 170);
+            
+            // Línea de luz
+            ctx.strokeStyle = '#ff9900';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(20, 30);
+            ctx.lineTo(width - 20, 30);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Sol
+            ctx.fillStyle = '#ff9900';
+            ctx.beginPath();
+            ctx.arc(width/2, 30, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillText('Fuente de luz direccional', width/2, 20);
+        }
+
+        // ========== FUNCIONES AUXILIARES ==========
+        function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            let step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : {r: 0, g: 0, b: 0};
+        }
+
+        function createStripesPattern(ctx, color1, color2, width) {
+            const patternCanvas = document.createElement('canvas');
+            patternCanvas.width = width;
+            patternCanvas.height = width;
+            const patternCtx = patternCanvas.getContext('2d');
+            
+            patternCtx.fillStyle = color1;
+            patternCtx.fillRect(0, 0, width, width);
+            
+            patternCtx.fillStyle = color2;
+            for (let i = 0; i < width; i += 10) {
+                patternCtx.fillRect(0, i, width, 5);
+            }
+            
+            return ctx.createPattern(patternCanvas, 'repeat');
+        }
+
+        function createDotsPattern(ctx, color1, color2, size) {
+            const patternCanvas = document.createElement('canvas');
+            patternCanvas.width = size;
+            patternCanvas.height = size;
+            const patternCtx = patternCanvas.getContext('2d');
+            
+            patternCtx.fillStyle = color1;
+            patternCtx.fillRect(0, 0, size, size);
+            
+            patternCtx.fillStyle = color2;
+            patternCtx.beginPath();
+            patternCtx.arc(size/2, size/2, size/4, 0, Math.PI * 2);
+            patternCtx.fill();
+            
+            return ctx.createPattern(patternCanvas, 'repeat');
+        }
+
+        function createCheckerPattern(ctx, color1, color2, size) {
+            const patternCanvas = document.createElement('canvas');
+            patternCanvas.width = size * 2;
+            patternCanvas.height = size * 2;
+            const patternCtx = patternCanvas.getContext('2d');
+            
+            // Cuadro 1
+            patternCtx.fillStyle = color1;
+            patternCtx.fillRect(0, 0, size, size);
+            patternCtx.fillRect(size, size, size, size);
+            
+            // Cuadro 2
+            patternCtx.fillStyle = color2;
+            patternCtx.fillRect(size, 0, size, size);
+            patternCtx.fillRect(0, size, size, size);
+            
+            return ctx.createPattern(patternCanvas, 'repeat');
+        }
+
+        function createZigZagPattern(ctx, color1, color2, size) {
+            const patternCanvas = document.createElement('canvas');
+            patternCanvas.width = size;
+            patternCanvas.height = size;
+            const patternCtx = patternCanvas.getContext('2d');
+            
+            patternCtx.fillStyle = color1;
+            patternCtx.fillRect(0, 0, size, size);
+            
+            patternCtx.fillStyle = color2;
+            patternCtx.beginPath();
+            patternCtx.moveTo(0, 0);
+            patternCtx.lineTo(size/2, size/2);
+            patternCtx.lineTo(size, 0);
+            patternCtx.lineTo(size, size);
+            patternCtx.lineTo(size/2, size/2);
+            patternCtx.lineTo(0, size);
+            patternCtx.closePath();
+            patternCtx.fill();
+            
+            return ctx.createPattern(patternCanvas, 'repeat');
+        }
+
+        function createWoodTexture(ctx, width, height) {
+            // Fondo marrón
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Vetas de madera
+            ctx.strokeStyle = '#5D2906';
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i < width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                // Líneas onduladas para simular vetas
+                for (let y = 0; y < height; y += 10) {
+                    const offset = Math.sin(y * 0.1 + i * 0.05) * 15;
+                    ctx.lineTo(i + offset, y);
+                }
+                ctx.stroke();
+            }
+            
+            // Añadir nudos de madera
+            ctx.fillStyle = '#5D2906';
+            for (let i = 0; i < 5; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                const r = 5 + Math.random() * 10;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Anillo interior
+                ctx.fillStyle = '#A0522D';
+                ctx.beginPath();
+                ctx.arc(x, y, r/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#5D2906';
+            }
+        }
+
+        function createWoodTextureMini(ctx) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 100;
+            canvas.height = 100;
+            const tempCtx = canvas.getContext('2d');
+            createWoodTexture(tempCtx, 100, 100);
+            return ctx.createPattern(canvas, 'repeat');
+        }
+
+        function createFabricTexture(ctx, width, height) {
+            // Fondo de tela
+            ctx.fillStyle = '#F5F5DC';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Patrón de tejido
+            ctx.strokeStyle = '#D2B48C';
+            ctx.lineWidth = 1;
+            
+            // Líneas horizontales
+            for (let y = 0; y < height; y += 10) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Líneas verticales
+            for (let x = 0; x < width; x += 10) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // Puntos en intersecciones
+            ctx.fillStyle = '#D2B48C';
+            for (let x = 5; x < width; x += 10) {
+                for (let y = 5; y < height; y += 10) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        function createMetalTexture(ctx, width, height) {
+            // Gradiente metálico
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#C0C0C0');
+            gradient.addColorStop(0.5, '#E8E8E8');
+            gradient.addColorStop(1, '#C0C0C0');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // Rayas metálicas
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1;
+            
+            for (let i = -height; i < width; i += 15) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + height, height);
+                ctx.stroke();
+            }
+            
+            // Puntos de brillo
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            for (let i = 0; i < 20; i++) {
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                const r = 1 + Math.random() * 3;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createBrickTexture(ctx, width, height) {
+            // Fondo de mortero
+            ctx.fillStyle = '#8B7355';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Ladrillos
+            const brickWidth = 60;
+            const brickHeight = 30;
+            const mortarWidth = 5;
+            
+            ctx.fillStyle = '#B22222';
+            
+            for (let y = 0; y < height; y += brickHeight + mortarWidth) {
+                // Filas alternadas desplazadas
+                const offset = (y / (brickHeight + mortarWidth)) % 2 === 0 ? 0 : brickWidth / 2;
+                
+                for (let x = -offset; x < width; x += brickWidth + mortarWidth) {
+                    ctx.fillRect(
+                        x + mortarWidth/2,
+                        y + mortarWidth/2,
+                        brickWidth,
+                        brickHeight
+                    );
+                }
+            }
+            
+            // Sombreado en ladrillos
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            for (let y = mortarWidth/2; y < height; y += brickHeight + mortarWidth) {
+                for (let x = mortarWidth/2; x < width; x += brickWidth + mortarWidth) {
+                    // Sombra inferior
+                    ctx.fillRect(x, y + brickHeight, brickWidth + mortarWidth, mortarWidth);
+                    // Sombra derecha
+                    ctx.fillRect(x + brickWidth, y, mortarWidth, brickHeight + mortarWidth);
+                }
+            }
+        }
+
+        function drawHexagon(ctx, x, y, size) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = (i * 2 * Math.PI) / 6;
+                const px = x + Math.cos(angle) * size;
+                const py = y + Math.sin(angle) * size;
+                
+                if (i === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.closePath();
+        }
+
+        function drawSimplifiedCube(ctx, x, y, size) {
+            // Cara frontal
+            ctx.fillStyle = '#6a5acd';
+            ctx.fillRect(x - size/2, y - size/2, size, size);
+            
+            // Cara superior
+            ctx.fillStyle = '#5a4abc';
+            ctx.beginPath();
+            ctx.moveTo(x - size/2, y - size/2);
+            ctx.lineTo(x, y - size);
+            ctx.lineTo(x + size/2, y - size/2);
+            ctx.lineTo(x - size/2, y - size/2);
+            ctx.fill();
+            
+            // Cara lateral
+            ctx.fillStyle = '#4a3aab';
+            ctx.beginPath();
+            ctx.moveTo(x + size/2, y - size/2);
+            ctx.lineTo(x + size, y);
+            ctx.lineTo(x + size/2, y + size/2);
+            ctx.lineTo(x + size/2, y - size/2);
+            ctx.fill();
+            
+            // Bordes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            
+            // Cara frontal
+            ctx.strokeRect(x - size/2, y - size/2, size, size);
+            
+            // Cara superior
+            ctx.beginPath();
+            ctx.moveTo(x - size/2, y - size/2);
+            ctx.lineTo(x, y - size);
+            ctx.lineTo(x + size/2, y - size/2);
+            ctx.stroke();
+            
+            // Cara lateral
+            ctx.beginPath();
+            ctx.moveTo(x + size/2, y - size/2);
+            ctx.lineTo(x + size, y);
+            ctx.lineTo(x + size/2, y + size/2);
+            ctx.stroke();
+            
+            // Líneas de conexión
+            ctx.beginPath();
+            ctx.moveTo(x - size/2, y + size/2);
+            ctx.lineTo(x, y + size);
+            ctx.lineTo(x + size/2, y + size/2);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y + size);
+            ctx.lineTo(x + size, y);
+            ctx.stroke();
+        }
+
+        function drawMiniFlatShading(ctx, x, y, radius) {
+            const sides = 8;
+            const angleStep = (2 * Math.PI) / sides;
+            const baseColor = hexToRgb('#6a5acd');
+            const lightAngle = Math.PI / 4;
+            
+            for (let i = 0; i < sides; i++) {
+                const angle1 = i * angleStep;
+                const angle2 = (i + 1) * angleStep;
+                
+                const midAngle = (angle1 + angle2) / 2;
+                const intensity = 0.3 + 0.7 * Math.max(0, Math.cos(midAngle - lightAngle));
+                
+                const r = Math.floor(baseColor.r * intensity);
+                const g = Math.floor(baseColor.g * intensity);
+                const b = Math.floor(baseColor.b * intensity);
+                
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(
+                    x + Math.cos(angle1) * radius,
+                    y + Math.sin(angle1) * radius
+                );
+                ctx.lineTo(
+                    x + Math.cos(angle2) * radius,
+                    y + Math.sin(angle2) * radius
+                );
+                ctx.closePath();
+                ctx.fill();
+            }
+            
+            // Borde
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawMiniGouraudShading(ctx, x, y, radius) {
+            const segments = 24;
+            const baseColor = hexToRgb('#6a5acd');
+            const lightAngle = Math.PI / 4;
+            
+            const vertices = [];
+            for (let i = 0; i <= segments; i++) {
+                const angle = (i * 2 * Math.PI) / segments;
+                const intensity = 0.3 + 0.7 * Math.max(0, Math.cos(angle - lightAngle));
+                
+                vertices.push({
+                    x: x + Math.cos(angle) * radius,
+                    y: y + Math.sin(angle) * radius,
+                    intensity: intensity
+                });
+            }
+            
+            for (let i = 0; i < segments; i++) {
+                const v1 = vertices[i];
+                const v2 = vertices[i + 1];
+                
+                const gradient = ctx.createLinearGradient(v1.x, v1.y, v2.x, v2.y);
+                
+                const color1 = `rgb(
+                    ${Math.floor(baseColor.r * v1.intensity)},
+                    ${Math.floor(baseColor.g * v1.intensity)},
+                    ${Math.floor(baseColor.b * v1.intensity)}
+                )`;
+                
+                const color2 = `rgb(
+                    ${Math.floor(baseColor.r * v2.intensity)},
+                    ${Math.floor(baseColor.g * v2.intensity)},
+                    ${Math.floor(baseColor.b * v2.intensity)}
+                )`;
+                
+                gradient.addColorStop(0, color1);
+                gradient.addColorStop(1, color2);
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(v1.x, v1.y);
+                ctx.lineTo(v2.x, v2.y);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function drawMiniPhongShading(ctx, x, y, radius) {
+            const gradient = ctx.createRadialGradient(
+                x - 10, y - 10, 0,
+                x, y, radius
+            );
+            
+            const baseColor = hexToRgb('#6a5acd');
+            
+            const ambientR = Math.floor(baseColor.r * 0.3);
+            const ambientG = Math.floor(baseColor.g * 0.3);
+            const ambientB = Math.floor(baseColor.b * 0.3);
+            
+            const diffuseR = Math.floor(baseColor.r * 0.9);
+            const diffuseG = Math.floor(baseColor.g * 0.9);
+            const diffuseB = Math.floor(baseColor.b * 0.9);
+            
+            const specularR = Math.min(255, baseColor.r + 100);
+            const specularG = Math.min(255, baseColor.g + 80);
+            const specularB = Math.min(255, baseColor.b + 60);
+            
+            const shadowR = Math.floor(baseColor.r * 0.5);
+            const shadowG = Math.floor(baseColor.g * 0.5);
+            const shadowB = Math.floor(baseColor.b * 0.5);
+            
+            gradient.addColorStop(0, `rgb(${specularR}, ${specularG}, ${specularB})`);
+            gradient.addColorStop(0.2, `rgb(${diffuseR}, ${diffuseG}, ${diffuseB})`);
+            gradient.addColorStop(0.7, `rgb(${ambientR}, ${ambientG}, ${ambientB})`);
+            gradient.addColorStop(1, `rgb(${shadowR}, ${shadowG}, ${shadowB})`);
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawGameScene(ctx, width, height) {
+            // Fondo
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Suelo
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, height - 60, width, 60);
+            
+            // Personaje (simplificado)
+            ctx.fillStyle = '#FF6B6B';
+            // Cuerpo
+            ctx.fillRect(width/2 - 15, height - 100, 30, 40);
+            // Cabeza
+            ctx.beginPath();
+            ctx.arc(width/2, height - 120, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Brazos
+            ctx.fillStyle = '#FF8E8E';
+            ctx.fillRect(width/2 - 25, height - 95, 10, 25);
+            ctx.fillRect(width/2 + 15, height - 95, 10, 25);
+            
+            // Objeto 3D (cubo)
+            ctx.fillStyle = 'rgba(106, 90, 205, 0.8)';
+            ctx.fillRect(width/2 + 50, height - 80, 30, 30);
+            
+            // Sombra del objeto
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.beginPath();
+            ctx.ellipse(width/2 + 65, height - 60, 20, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Sol
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(width - 30, 30, 20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Rayos de sol
+            ctx.strokeStyle = '#FFD700';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+                const angle = (i * Math.PI) / 4;
+                ctx.beginPath();
+                ctx.moveTo(
+                    width - 30 + Math.cos(angle) * 25,
+                    30 + Math.sin(angle) * 25
+                );
+                ctx.lineTo(
+                    width - 30 + Math.cos(angle) * 35,
+                    30 + Math.sin(angle) * 35
+                );
+                ctx.stroke();
+            }
+            
+            // Texto
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Videojuego 3D', width/2 - 40, 30);
+        }
+
+        function drawMedicalScene(ctx, width, height) {
+            // Fondo
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Cerebro (simplificado)
+            ctx.fillStyle = '#FFB6C1';
+            ctx.beginPath();
+            // Lóbulo izquierdo
+            ctx.arc(width/2 - 40, height/2, 40, 0.2, Math.PI - 0.2);
+            // Lóbulo derecho
+            ctx.arc(width/2 + 40, height/2, 40, Math.PI + 0.2, -0.2, true);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Surcos
+            ctx.strokeStyle = '#FF69B4';
+            ctx.lineWidth = 2;
+            // Surco central
+            ctx.beginPath();
+            ctx.moveTo(width/2, height/2 - 40);
+            ctx.lineTo(width/2, height/2 + 40);
+            ctx.stroke();
+            
+            // Surcos laterales
+            ctx.beginPath();
+            ctx.moveTo(width/2 - 25, height/2 - 35);
+            ctx.lineTo(width/2 - 25, height/2 + 35);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(width/2 + 25, height/2 - 35);
+            ctx.lineTo(width/2 + 25, height/2 + 35);
+            ctx.stroke();
+            
+            // Corte transversal
+            ctx.fillStyle = 'rgba(106, 90, 205, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(width/2 - 40, height/2);
+            ctx.quadraticCurveTo(width/2, height/2 + 20, width/2 + 40, height/2);
+            ctx.quadraticCurveTo(width/2, height/2 - 20, width/2 - 40, height/2);
+            ctx.fill();
+            
+            // Leyenda
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Visualización Médica', width/2 - 60, 30);
+            ctx.font = '10px Arial';
+            ctx.fillText('Corte transversal 3D del cerebro', width/2 - 70, 50);
+            
+            // Ejes de coordenadas
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+            // Eje X
+            ctx.beginPath();
+            ctx.moveTo(20, height - 20);
+            ctx.lineTo(80, height - 20);
+            ctx.stroke();
+            ctx.fillText('X', 85, height - 18);
+            
+            // Eje Y
+            ctx.beginPath();
+            ctx.moveTo(20, height - 20);
+            ctx.lineTo(20, height - 60);
+            ctx.stroke();
+            ctx.fillText('Y', 18, height - 65);
+            
+            // Eje Z
+            ctx.beginPath();
+            ctx.moveTo(20, height - 20);
+            ctx.lineTo(40, height - 40);
+            ctx.stroke();
+            ctx.fillText('Z', 45, height - 38);
+        }
+
+        function drawArchitectureScene(ctx, width, height) {
+            // Fondo cielo
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, height/2);
+            skyGradient.addColorStop(0, '#87CEEB');
+            skyGradient.addColorStop(1, '#E0F7FF');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, width, height/2);
+            
+            // Suelo
+            ctx.fillStyle = '#8FBC8F';
+            ctx.fillRect(0, height/2, width, height/2);
+            
+            // Edificio principal
+            ctx.fillStyle = '#D3D3D3';
+            ctx.fillRect(width/2 - 60, height/2 - 120, 120, 120);
+            
+            // Ventanas
+            ctx.fillStyle = '#87CEEB';
+            for (let i = 0; i < 3; i++) {
+                for (let j = 0; j < 4; j++) {
+                    ctx.fillRect(
+                        width/2 - 50 + j * 30,
+                        height/2 - 100 + i * 30,
+                        15, 20
+                    );
+                }
+            }
+            
+            // Techo
+            ctx.fillStyle = '#A52A2A';
+            ctx.beginPath();
+            ctx.moveTo(width/2 - 70, height/2 - 120);
+            ctx.lineTo(width/2, height/2 - 170);
+            ctx.lineTo(width/2 + 70, height/2 - 120);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Árbol
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(width/2 + 100, height/2 - 40, 15, 40);
+            
+            ctx.fillStyle = '#228B22';
+            ctx.beginPath();
+            ctx.arc(width/2 + 107, height/2 - 50, 30, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Sombra del edificio
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.beginPath();
+            ctx.moveTo(width/2 + 60, height/2);
+            ctx.lineTo(width/2 + 100, height/2);
+            ctx.lineTo(width/2 + 100, height/2 + 20);
+            ctx.lineTo(width/2 + 60, height/2 + 20);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Sol
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(width - 40, 40, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Texto
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Render Arquitectónico 3D', width/2 - 70, 30);
+            
+            // Información de iluminación
+            ctx.font = '10px Arial';
+            ctx.fillText('Luz solar direccional', width - 120, 80);
+            ctx.fillText('Sombra proyectada', width/2 + 40, height/2 + 40);
+        }
+
+        function drawProductScene(ctx, width, height) {
+            // Fondo
+            ctx.fillStyle = '#F5F5F5';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Producto 3D (botella)
+            const centerX = width/2;
+            const centerY = height/2;
+            
+            // Cuerpo de la botella
+            const bottleGradient = ctx.createLinearGradient(
+                centerX - 40, centerY - 80,
+                centerX + 40, centerY + 80
+            );
+            bottleGradient.addColorStop(0, 'rgba(106, 90, 205, 0.8)');
+            bottleGradient.addColorStop(0.5, 'rgba(106, 90, 205, 0.4)');
+            bottleGradient.addColorStop(1, 'rgba(106, 90, 205, 0.2)');
+            
+            ctx.fillStyle = bottleGradient;
+            ctx.beginPath();
+            // Parte superior
+            ctx.ellipse(centerX, centerY - 60, 25, 10, 0, 0, Math.PI * 2);
+            // Lados
+            ctx.moveTo(centerX - 25, centerY - 60);
+            ctx.lineTo(centerX - 30, centerY);
+            ctx.lineTo(centerX - 20, centerY + 60);
+            ctx.lineTo(centerX + 20, centerY + 60);
+            ctx.lineTo(centerX + 30, centerY);
+            ctx.lineTo(centerX + 25, centerY - 60);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Cuello de la botella
+            ctx.fillStyle = 'rgba(106, 90, 205, 0.6)';
+            ctx.fillRect(centerX - 15, centerY - 80, 30, 20);
+            
+            // Tapa
+            ctx.fillStyle = '#C0C0C0';
+            ctx.fillRect(centerX - 20, centerY - 90, 40, 10);
+            
+            // Etiqueta
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(centerX - 25, centerY - 20, 50, 40);
+            
+            // Logo en etiqueta
+            ctx.fillStyle = '#6a5acd';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('3D', centerX, centerY + 5);
+            
+            // Sombra
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY + 70, 40, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Reflexiones/highlights
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(centerX - 10, centerY - 40);
+            ctx.quadraticCurveTo(centerX - 5, centerY - 50, centerX, centerY - 40);
+            ctx.quadraticCurveTo(centerX + 5, centerY - 30, centerX - 10, centerY - 40);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Texto
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Producto 3D para Marketing', width/2 - 80, 30);
+            ctx.font = '10px Arial';
+            ctx.fillText('Render fotorrealista', width/2 - 50, 50);
+            
+            // Luz de estudio
+            ctx.fillStyle = '#FFFFE0';
+            ctx.beginPath();
+            ctx.arc(centerX - 60, centerY - 40, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(centerX + 60, centerY - 40, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function getAppName(appCode) {
+            switch(appCode) {
+                case 'game': return 'Videojuego';
+                case 'medical': return 'Visualización Médica';
+                case 'architecture': return 'Arquitectura';
+                case 'product': return 'Producto 3D';
+                default: return 'Aplicación';
+            }
+        }
+
+        function updateColorPreviews() {
+            const solidColorPreview = document.getElementById('solidColorPreview');
+            const gradientColor1Preview = document.getElementById('gradientColor1Preview');
+            const gradientColor2Preview = document.getElementById('gradientColor2Preview');
+            const patternColor1Preview = document.getElementById('patternColor1Preview');
+            const patternColor2Preview = document.getElementById('patternColor2Preview');
+            
+            if (solidColorPreview) solidColorPreview.style.backgroundColor = currentColor;
+            if (gradientColor1Preview) gradientColor1Preview.style.backgroundColor = currentGradientColor1;
+            if (gradientColor2Preview) gradientColor2Preview.style.backgroundColor = currentGradientColor2;
+            if (patternColor1Preview) patternColor1Preview.style.backgroundColor = currentPatternColor1;
+            if (patternColor2Preview) patternColor2Preview.style.backgroundColor = currentPatternColor2;
+        }
+
+        function updateAllValues() {
+            // Actualizar valores mostrados en los sliders
+            const ambientValue = document.getElementById('ambientValue');
+            const directionValue = document.getElementById('directionValue');
+            const directionalValue = document.getElementById('directionalValue');
+            const positionXValue = document.getElementById('positionXValue');
+            const positionYValue = document.getElementById('positionYValue');
+            const polygonValue = document.getElementById('polygonValue');
+            const gouraudValue = document.getElementById('gouraudValue');
+            const phongValue = document.getElementById('phongValue');
+            const scaleValue = document.getElementById('scaleValue');
+            
+            if (ambientValue) ambientValue.textContent = ambientIntensity + '%';
+            if (directionValue) directionValue.textContent = lightDirection + '°';
+            if (directionalValue) directionalValue.textContent = directionalIntensity + '%';
+            if (positionXValue) positionXValue.textContent = lightPosX;
+            if (positionYValue) positionYValue.textContent = lightPosY;
+            if (polygonValue) polygonValue.textContent = polygonCount;
+            if (gouraudValue) gouraudValue.textContent = gouraudSmoothness;
+            if (phongValue) phongValue.textContent = phongSpecular;
+            if (scaleValue) scaleValue.textContent = currentTextureScale;
+        }
+
+        // Animación para el ejemplo de iluminación
+        let animationFrame = 0;
+        function animateLighting() {
+            animationFrame++;
+            
+            // Animar luz direccional lentamente
+            if (animationFrame % 2 === 0) {
+                lightDirection = (lightDirection + 0.5) % 360;
+                if (document.getElementById('lightDirection')) {
+                    document.getElementById('lightDirection').value = lightDirection;
+                    document.getElementById('directionValue').textContent = Math.round(lightDirection) + '°';
+                    drawLightingExamples();
+                }
+            }
+            
+            requestAnimationFrame(animateLighting);
+        }
+    </script>
+</body>
+</html>
